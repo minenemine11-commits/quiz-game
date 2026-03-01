@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Máy tính</title>
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+        color: #e0e0ff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;
+    }
+    .quiz-container {
+        width: 80%;
+        max-width: 600px;
+        text-align: center;
+        animation: fadeIn 1s ease;
+    }
+    h1, .question {
+        text-shadow: 0 0 10px #00f0ff;
+    }
+    .answers {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-top: 20px;
+    }
+    .answer {
+        padding: 12px;
+        border-radius: 10px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid #555;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: #e0e0ff;
+        text-shadow: 0 0 5px #00f0ff;
+    }
+    .answer:hover {
+        box-shadow: 0 0 15px #00f0ff;
+        transform: scale(1.05);
+    }
+    .answer.correct {
+        background: rgba(0,255,100,0.2);
+        border-color: #0f0;
+        box-shadow: 0 0 15px #0f0;
+    }
+    .answer.wrong {
+        background: rgba(255,0,100,0.2);
+        border-color: #f00;
+        box-shadow: 0 0 15px #f00;
+    }
+    .progress-bar {
+        height: 10px;
+        background: #333;
+        border-radius: 5px;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+    .progress {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #00f0ff, #a020f0);
+        transition: width 0.5s ease;
+    }
+    @keyframes fadeIn {
+        from {opacity: 0; transform: translateY(20px);}
+        to {opacity: 1; transform: translateY(0);}
+    }
+    .result {
+        font-size: 2em;
+        text-shadow: 0 0 20px #00f0ff;
+        animation: pop 1s ease forwards;
+    }
+    @keyframes pop {
+        0% {transform: scale(0.5); opacity: 0;}
+        100% {transform: scale(1.2); opacity: 1;}
+    }
+</style>
+</head>
+<body>
+<div class="quiz-container">
+    <div class="progress-bar"><div class="progress"></div></div>
+    <div id="quiz">
+        <h1>Quiz: Máy tính và thành phần cơ bản</h1>
+        <div class="question"></div>
+        <div class="answers"></div>
+    </div>
+</div>
+
+<script>
+const questions = [
+    {q:"CPU là viết tắt của gì?", a:["Central Processing Unit","Computer Personal Unit","Control Program Utility","Central Power Unit"], correct:0},
+    {q:"RAM dùng để làm gì?", a:["Lưu trữ tạm thời dữ liệu","Lưu trữ lâu dài dữ liệu","Xử lý đồ họa","Kết nối mạng"], correct:0},
+    {q:"Thiết bị nào lưu trữ dữ liệu lâu dài?", a:["RAM","Ổ cứng (HDD/SSD)","Cache","GPU"], correct:1},
+    {q:"GPU chủ yếu dùng để?", a:["Xử lý văn bản","Xử lý đồ họa","Lưu trữ dữ liệu","Điều khiển mạng"], correct:1},
+    {q:"Mainboard (bo mạch chủ) có chức năng?", a:["Kết nối và điều phối các thành phần","Lưu trữ dữ liệu","Cung cấp nguồn điện","Xử lý âm thanh"], correct:0},
+    {q:"Thiết bị nào cung cấp điện cho máy tính?", a:["CPU","PSU (Power Supply Unit)","RAM","Ổ cứng"], correct:1},
+    {q:"BIOS/UEFI dùng để?", a:["Khởi động và kiểm tra phần cứng","Lưu trữ dữ liệu","Chạy ứng dụng","Kết nối Internet"], correct:0},
+    {q:"Thiết bị nào dùng để nhập dữ liệu?", a:["Màn hình","Bàn phím","Loa","Ổ cứng"], correct:1}
+];
+
+let current = 0;
+let score = 0;
+
+const questionEl = document.querySelector(".question");
+const answersEl = document.querySelector(".answers");
+const progressEl = document.querySelector(".progress");
+const quizEl = document.getElementById("quiz");
+
+function loadQuestion() {
+    if(current < questions.length) {
+        questionEl.textContent = questions[current].q;
+        answersEl.innerHTML = "";
+        questions[current].a.forEach((ans,i)=>{
+            const btn = document.createElement("div");
+            btn.className = "answer";
+            btn.textContent = ans;
+            btn.onclick = ()=>selectAnswer(i,btn);
+            answersEl.appendChild(btn);
+        });
+        progressEl.style.width = ((current)/questions.length*100)+"%";
+    } else {
+        showResult();
+    }
+}
+
+function selectAnswer(i,btn) {
+    const correctIndex = questions[current].correct;
+    if(i===correctIndex) {
+        btn.classList.add("correct");
+        score++;
+    } else {
+        btn.classList.add("wrong");
+    }
+    setTimeout(()=>{
+        current++;
+        loadQuestion();
+    },700);
+}
+
+function showResult() {
+    quizEl.innerHTML = "";
+    progressEl.style.width = "100%";
+    let remark="";
+    if(score===8) remark="Xuất sắc! Em là chuyên gia phần cứng!";
+    else if(score>=6) remark="Rất tốt! Em nắm vững rồi đấy!";
+    else if(score>=4) remark="Khá tốt! Cố gắng thêm nhé!";
+    else remark="Cần ôn tập thêm nhé!";
+    const res = document.createElement("div");
+    res.className="result";
+    res.innerHTML = `Điểm của bạn: ${score}/8<br>${remark}`;
+    quizEl.appendChild(res);
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
